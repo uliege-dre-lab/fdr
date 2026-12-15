@@ -1,0 +1,297 @@
+# =============================================================================
+# Fusion Decision Record ontology (FDR)
+# =============================================================================
+
+@prefix fdr:     <https://w3id.org/dre/fdr#> .
+@prefix fdrv:    <https://w3id.org/dre/fdr/vocab#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dc:      <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix schema:  <http://schema.org/> .
+
+# -----------------------------------------------------------------------------
+# Ontology declaration
+# -----------------------------------------------------------------------------
+<https://w3id.org/dre/fdr>
+    a owl:Ontology ;
+    rdfs:label "Fusion Decision Record (FDR) ontology"@en ;
+    dc:title "Fusion Decision Record (FDR) ontology"@en ;
+    rdfs:comment "An ontology for recording fusion decisions: how conflicting values from different sources are handled in data integration."@en ;
+    vann:preferredNamespacePrefix "fdr" ;
+    vann:preferredNamespaceUri "https://w3id.org/dre/fdr#" ;
+    dc:description """In data integration, different sources can give values that do not agree for the same attribute of the same entity. A fusion decision describes how the integrated dataset handles such conflicting values. Recording these decisions with their rationale helps to understand, check and maintain the integrated dataset.
+
+The Fusion Decision Record (FDR) ontology lets the people who build an integrated dataset record their fusion decisions together with that rationale. It covers the values of the dataset, not its schema or data model. Each record is centered on one decision: the conflict it handles, what it chose, why, with what consequences and instead of which alternatives, and who decided and recorded it."""@en ;
+    dc:abstract "The Fusion Decision Record (FDR) ontology records how conflicting values from different sources are handled in data integration: the decision taken, why it was taken, and who took it."@en ;
+    dc:date "2026-12-15"^^xsd:date ;
+    dc:contributor "Eléna Liu" ;
+    dc:contributor "Christophe Debruyne" ;
+    owl:versionInfo "0.0.1" ;
+    rdfs:seeAlso <https://w3id.org/dre/fdr/vocab> ;
+    dc:license <http://purl.org/NET/rdflicense/cc-by4.0> ;
+    schema:codeRepository "https://github.com/uliege-dre-lab/fdr" .
+
+# -----------------------------------------------------------------------------
+# Classes
+# -----------------------------------------------------------------------------
+
+fdr:FusionDecision
+    a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Fusion decision"@en ;
+    skos:definition "The act of choosing how conflicting values are handled, for one or more attributes or values."@en ;
+    skos:scopeNote "About the values, not about the schema or data model."@en .
+
+fdr:Conflict
+    a owl:Class ;
+    rdfs:label "Conflict"@en ;
+    skos:definition "Values from different sources for the same attribute of the same entity that do not agree: different non-null values, or a non-null value and missing values."@en ;
+    skos:scopeNote "Identified once the records of the sources have been matched to the same entities and attributes. A conflict can stand for a disagreement on one entity, or for the disagreements on an attribute across entities."@en .
+
+fdr:Reason
+    a owl:Class ;
+    rdfs:label "Reason"@en ;
+    skos:definition "One claim explaining why conflicting values are handled with a strategy or rule, or why another one was not chosen."@en ;
+    skos:scopeNote "About the handling of the values, not about how the data is modeled."@en .
+
+fdr:Consequence
+    a owl:Class ;
+    rdfs:label "Consequence"@en ;
+    skos:definition "One stated effect of handling the conflicting values with this strategy or rule."@en ;
+    skos:scopeNote "Either expected when the decision is taken or observed afterwards. Not an effect of how the data is modeled."@en .
+
+fdr:RejectedAlternative
+    a owl:Class ;
+    rdfs:label "Rejected alternative"@en ;
+    skos:definition "Another rule that was considered and not chosen."@en .
+
+fdr:Source
+    a owl:Class ;
+    rdfs:label "Source"@en ;
+    skos:definition "Where conflicting values come from: a dataset, a document, or an agent that provides values."@en .
+
+fdr:DecisionWithoutReason
+    a owl:Class ;
+    rdfs:subClassOf fdr:FusionDecision ,
+        [ a owl:Restriction ;
+          owl:onProperty fdr:isJustifiedBy ;
+          owl:maxCardinality "0"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Decision without reason"@en ;
+    skos:definition "A fusion decision that was taken without any reason."@en ;
+    skos:scopeNote "States that the decision has no reason, as opposed to a reason that is unknown or not recorded."@en .
+
+fdr:DecisionWithoutConsequence
+    a owl:Class ;
+    rdfs:subClassOf fdr:FusionDecision ,
+        [ a owl:Restriction ;
+          owl:onProperty fdr:statesConsequence ;
+          owl:maxCardinality "0"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Decision without identified consequence"@en ;
+    skos:definition "A fusion decision for which no consequence was identified."@en ;
+    skos:scopeNote "States that no consequence was identified, as opposed to consequences that were identified but not recorded."@en .
+
+fdr:DecisionWithoutAlternative
+    a owl:Class ;
+    rdfs:subClassOf fdr:FusionDecision ,
+        [ a owl:Restriction ;
+          owl:onProperty fdr:rejectsAlternative ;
+          owl:maxCardinality "0"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Decision without alternative"@en ;
+    skos:definition "A fusion decision for which no other rule was considered."@en ;
+    skos:scopeNote "States that no other rule was considered, as opposed to alternatives that are unknown or not recorded."@en .
+
+# -----------------------------------------------------------------------------
+# Object properties
+# -----------------------------------------------------------------------------
+
+fdr:dealsWithConflict
+    a owl:ObjectProperty ;
+    rdfs:label "deals with conflict"@en ;
+    skos:definition "Links a decision to the conflict it handles."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range fdr:Conflict .
+
+fdr:isOfConflictType
+    a owl:ObjectProperty ;
+    rdfs:label "is of conflict type"@en ;
+    skos:definition "Links a conflict to its type."@en ;
+    rdfs:domain fdr:Conflict ;
+    rdfs:range skos:Concept ;
+    skos:scopeNote "Use a concept of fdrv:ConflictTypeScheme (contradiction, uncertainty), or of another conflict-type list."@en .
+
+fdr:involvesSource
+    a owl:ObjectProperty ;
+    rdfs:label "involves source"@en ;
+    skos:definition "Links a conflict to a source that gives one of the conflicting values."@en ;
+    rdfs:domain fdr:Conflict ;
+    rdfs:range fdr:Source .
+
+fdr:usesStrategy
+    a owl:ObjectProperty ;
+    rdfs:label "uses strategy"@en ;
+    skos:definition "Links a decision, or a rejected alternative, to its strategy class."@en ;
+    rdfs:domain [ owl:unionOf ( fdr:FusionDecision fdr:RejectedAlternative ) ] ;
+    rdfs:range skos:Concept ;
+    skos:scopeNote "Use a concept of fdrv:StrategyClassScheme (ignorance, avoidance, resolution), or of another strategy-class list."@en .
+
+fdr:isJustifiedBy
+    a owl:ObjectProperty ;
+    rdfs:label "is justified by"@en ;
+    skos:definition "Links a decision to a reason given for choosing its strategy or rule."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range fdr:Reason .
+
+fdr:refersToContext
+    a owl:ObjectProperty ;
+    rdfs:label "refers to context"@en ;
+    skos:definition "Links a reason to the kind of context it refers to."@en ;
+    rdfs:domain fdr:Reason ;
+    rdfs:range skos:Concept ;
+    skos:scopeNote "Use a concept of fdrv:ContextTypeScheme (data/attribute, source, use/risk, regulatory/legal, organizational/project), or of another context-type list."@en .
+
+fdr:statesConsequence
+    a owl:ObjectProperty ;
+    rdfs:label "states consequence"@en ;
+    skos:definition "Links a decision to a consequence stated for it."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range fdr:Consequence .
+
+fdr:isOfConsequenceType
+    a owl:ObjectProperty ;
+    rdfs:label "is of consequence type"@en ;
+    skos:definition "Links a consequence to its type."@en ;
+    rdfs:domain fdr:Consequence ;
+    rdfs:range skos:Concept ;
+    skos:scopeNote "Use a concept of fdrv:ConsequenceTypeScheme (benefit, downside), or of another consequence-type list."@en .
+
+fdr:rejectsAlternative
+    a owl:ObjectProperty ;
+    rdfs:label "rejects alternative"@en ;
+    skos:definition "Links a decision to another rule that was considered and not chosen."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range fdr:RejectedAlternative .
+
+fdr:isRejectedBecause
+    a owl:ObjectProperty ;
+    rdfs:label "is rejected because"@en ;
+    skos:definition "Links a rejected alternative to a reason why it was not chosen."@en ;
+    rdfs:domain fdr:RejectedAlternative ;
+    rdfs:range fdr:Reason .
+
+fdr:appliesTo
+    a owl:ObjectProperty ;
+    rdfs:label "applies to"@en ;
+    skos:definition "Links a decision to the integrated data it applies to: an attribute or a value."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    skos:scopeNote "Records use fdr:appliesToAttribute or fdr:appliesToValue; this property groups both."@en .
+
+fdr:appliesToAttribute
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf fdr:appliesTo ;
+    rdfs:label "applies to attribute"@en ;
+    skos:definition "Links a decision to an attribute of the integrated data for which it handles all conflicting values."@en .
+
+fdr:appliesToValue
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf fdr:appliesTo ;
+    rdfs:label "applies to value"@en ;
+    skos:definition "Links a decision to a value it handles, identified by a node that stands for that value."@en .
+
+fdr:overrides
+    a owl:ObjectProperty , owl:AsymmetricProperty ;
+    rdfs:label "overrides"@en ;
+    skos:definition "Links a decision to another decision that it replaces for the data both apply to."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range fdr:FusionDecision .
+
+fdr:belongsToDataset
+    a owl:ObjectProperty ;
+    rdfs:label "belongs to dataset"@en ;
+    skos:definition "Links a decision to the integrated dataset it is applied to."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range prov:Entity ;
+    skos:scopeNote "The dataset can be any result of data integration, whatever its format."@en .
+
+fdr:wasDecidedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasAssociatedWith ;
+    rdfs:label "was decided by"@en ;
+    skos:definition "Links a decision to the agent who took it."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range prov:Agent .
+
+fdr:wasRecordedBy
+    a owl:ObjectProperty ;
+    rdfs:label "was recorded by"@en ;
+    skos:definition "Links a decision to the agent who recorded it."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range prov:Agent .
+
+fdr:isFoundIn
+    a owl:ObjectProperty ;
+    rdfs:label "is found in"@en ;
+    skos:definition "Links a decision, rejected alternative, reason or consequence to the document where it is written."@en ;
+    rdfs:domain [ owl:unionOf ( fdr:FusionDecision fdr:RejectedAlternative fdr:Reason fdr:Consequence ) ] ;
+    rdfs:range prov:Entity .
+
+# -----------------------------------------------------------------------------
+# Datatype properties
+# -----------------------------------------------------------------------------
+
+fdr:ruleText
+    a owl:DatatypeProperty ;
+    rdfs:label "rule text"@en ;
+    skos:definition "The concrete rule, in free text: what happens to the conflicting values."@en ;
+    rdfs:domain [ owl:unionOf ( fdr:FusionDecision fdr:RejectedAlternative ) ] ;
+    rdfs:range rdfs:Literal ;
+    skos:scopeNote "Describes the outcome for the values, not the classes or properties used to store them."@en .
+
+fdr:decisionDate
+    a owl:DatatypeProperty ;
+    rdfs:label "decision date"@en ;
+    skos:definition "The date when the decision was taken."@en ;
+    skos:scopeNote "For a decision reconstructed from a document, the date of that document."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range rdfs:Literal .
+
+fdr:recordingDate
+    a owl:DatatypeProperty ;
+    rdfs:label "recording date"@en ;
+    skos:definition "The date when the decision was recorded."@en ;
+    rdfs:domain fdr:FusionDecision ;
+    rdfs:range rdfs:Literal .
+
+fdr:reasonText
+    a owl:DatatypeProperty ;
+    rdfs:label "reason text"@en ;
+    skos:definition "The reason, in plain words (own words or a paraphrase)."@en ;
+    skos:scopeNote "The exact wording in a document, if any, goes in fdr:excerpt."@en ;
+    rdfs:domain fdr:Reason ;
+    rdfs:range rdfs:Literal .
+
+fdr:consequenceText
+    a owl:DatatypeProperty ;
+    rdfs:label "consequence text"@en ;
+    skos:definition "The consequence, in plain words (own words or a paraphrase)."@en ;
+    skos:scopeNote "The exact wording in a document, if any, goes in fdr:excerpt."@en ;
+    rdfs:domain fdr:Consequence ;
+    rdfs:range rdfs:Literal .
+
+fdr:excerpt
+    a owl:DatatypeProperty ;
+    rdfs:label "excerpt"@en ;
+    skos:definition "The exact text of the document in which a reason or consequence is stated."@en ;
+    rdfs:domain [ owl:unionOf ( fdr:Reason fdr:Consequence ) ] ;
+    rdfs:range rdfs:Literal .
+
+fdr:foundAtPlace
+    a owl:DatatypeProperty ;
+    rdfs:label "found at place"@en ;
+    skos:definition "Where in the document the reason or consequence is written."@en ;
+    rdfs:domain [ owl:unionOf ( fdr:Reason fdr:Consequence ) ] ;
+    rdfs:range rdfs:Literal .

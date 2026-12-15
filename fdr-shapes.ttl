@@ -1,0 +1,80 @@
+# =============================================================================
+# Fusion Decision Record (FDR) shapes
+#
+# Only constraints whose violation contradicts a definition of the ontology.
+# =============================================================================
+
+@prefix fdr:     <https://w3id.org/dre/fdr#> .
+@prefix fdrsh:   <https://w3id.org/dre/fdr/shapes#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc:      <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix schema:  <http://schema.org/> .
+
+# -----------------------------------------------------------------------------
+# Ontology declaration
+# -----------------------------------------------------------------------------
+<https://w3id.org/dre/fdr/shapes>
+    a owl:Ontology ;
+    rdfs:label "Fusion Decision Record (FDR) shapes"@en ;
+    dc:title "Fusion Decision Record (FDR) shapes"@en ;
+    rdfs:comment "SHACL shapes that check Fusion Decision Record data against the definitions of the ontology."@en ;
+    vann:preferredNamespacePrefix "fdrsh" ;
+    vann:preferredNamespaceUri    "https://w3id.org/dre/fdr/shapes#" ;
+    dc:description "The shapes only flag contradictions with the ontology: they do not require any link, because a link that is not recorded may still exist."@en ;
+    dc:abstract "Checks that a decision stated as having no reason, consequence or alternative has none, and that decisions do not override themselves or each other."@en ;
+    dc:date "2026-12-15"^^xsd:date ;
+    dc:contributor "Eléna Liu" ;
+    dc:contributor "Christophe Debruyne" ;
+    owl:versionInfo "0.0.1" ;
+    rdfs:seeAlso <https://w3id.org/dre/fdr> ;
+    dc:license <http://purl.org/NET/rdflicense/cc-by4.0> ;
+    schema:codeRepository "https://github.com/uliege-dre-lab/fdr" ;
+    sh:declare [ sh:prefix "fdr" ; sh:namespace "https://w3id.org/dre/fdr#"^^xsd:anyURI ] .
+
+# -----------------------------------------------------------------------------
+# Shapes
+# -----------------------------------------------------------------------------
+
+# a decision without reason has no reason
+fdrsh:DecisionWithoutReasonShape
+    a sh:NodeShape ;
+    sh:targetClass fdr:DecisionWithoutReason ;
+    sh:property [
+        sh:path fdr:isJustifiedBy ; sh:maxCount 0 ;
+        sh:message "A decision stated as having no reason cannot have a reason."@en ] .
+
+# a decision without consequence has no consequence
+fdrsh:DecisionWithoutConsequenceShape
+    a sh:NodeShape ;
+    sh:targetClass fdr:DecisionWithoutConsequence ;
+    sh:property [
+        sh:path fdr:statesConsequence ; sh:maxCount 0 ;
+        sh:message "A decision stated as having no identified consequence cannot have a consequence."@en ] .
+
+# a decision without alternative has no rejected alternative
+fdrsh:DecisionWithoutAlternativeShape
+    a sh:NodeShape ;
+    sh:targetClass fdr:DecisionWithoutAlternative ;
+    sh:property [
+        sh:path fdr:rejectsAlternative ; sh:maxCount 0 ;
+        sh:message "A decision stated as having no alternative cannot have a rejected alternative."@en ] .
+
+# a decision does not override itself, and two decisions do not override each other
+fdrsh:OverridesShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf fdr:overrides ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A decision cannot override itself, and two decisions cannot override each other."@en ;
+        sh:prefixes <https://w3id.org/dre/fdr/shapes> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this fdr:overrides ?value .
+                ?value fdr:overrides $this .
+            }
+        """ ] .

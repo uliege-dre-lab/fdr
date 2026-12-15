@@ -1,0 +1,157 @@
+# =============================================================================
+# Fusion Decision Record (FDR) vocabularies
+# =============================================================================
+
+@prefix fdrv:    <https://w3id.org/dre/fdr/vocab#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dc:      <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix schema:  <http://schema.org/> .
+
+# -----------------------------------------------------------------------------
+# Ontology declaration
+# -----------------------------------------------------------------------------
+<https://w3id.org/dre/fdr/vocab>
+    a owl:Ontology ;
+    rdfs:label "Fusion Decision Record (FDR) vocabularies"@en ;
+    dc:title "Fusion Decision Record (FDR) vocabularies"@en ;
+    rdfs:comment "Controlled lists of concepts for use with the Fusion Decision Record (FDR) ontology."@en ;
+    vann:preferredNamespacePrefix "fdrv" ;
+    vann:preferredNamespaceUri "https://w3id.org/dre/fdr/vocab#" ;
+    dc:description "Shared concepts letting records made by different people, or for different datasets, be grouped and compared."@en ;
+    dc:abstract "Four SKOS concept schemes for the Fusion Decision Record (FDR) ontology: the type of a conflict, the strategy class of a decision or rejected alternative, the kind of context a reason refers to, and the type of a consequence."@en ;
+    dc:date "2026-12-15"^^xsd:date ;
+    dc:contributor "Eléna Liu" ;
+    dc:contributor "Christophe Debruyne" ;
+    owl:versionInfo "0.0.1" ;
+    rdfs:seeAlso <https://w3id.org/dre/fdr> ;
+    dc:license <http://purl.org/NET/rdflicense/cc-by4.0> ;
+    schema:codeRepository "https://github.com/uliege-dre-lab/fdr" .
+
+# -----------------------------------------------------------------------------
+# Conflict type
+# -----------------------------------------------------------------------------
+
+fdrv:ConflictTypeScheme
+    a skos:ConceptScheme ;
+    skos:prefLabel "Conflict type"@en ;
+    skos:definition "Kinds of value conflict between sources."@en ;
+    skos:hasTopConcept fdrv:Contradiction , fdrv:Uncertainty .
+
+fdrv:Contradiction
+    a skos:Concept ;
+    skos:inScheme fdrv:ConflictTypeScheme ; 
+    skos:topConceptOf fdrv:ConflictTypeScheme ;
+    skos:prefLabel "Contradiction"@en ;
+    skos:definition "A conflict between two or more different non-null values."@en .
+
+fdrv:Uncertainty
+    a skos:Concept ;
+    skos:inScheme fdrv:ConflictTypeScheme ; 
+    skos:topConceptOf fdrv:ConflictTypeScheme ;
+    skos:prefLabel "Uncertainty"@en ;
+    skos:definition "A conflict between a non-null value and one or more missing values."@en .
+
+# -----------------------------------------------------------------------------
+# Strategy class
+# -----------------------------------------------------------------------------
+
+fdrv:StrategyClassScheme
+    a skos:ConceptScheme ;
+    skos:prefLabel "Strategy class"@en ;
+    skos:definition "Classes of conflict-handling strategy."@en ;
+    skos:hasTopConcept fdrv:Ignorance , fdrv:Avoidance , fdrv:Resolution .
+
+fdrv:Ignorance
+    a skos:Concept ;
+    skos:inScheme fdrv:StrategyClassScheme ; 
+    skos:topConceptOf fdrv:StrategyClassScheme ;
+    skos:prefLabel "Ignorance"@en ;
+    skos:definition "No value is selected: all conflicting values are kept."@en .
+
+fdrv:Avoidance
+    a skos:Concept ;
+    skos:inScheme fdrv:StrategyClassScheme ; 
+    skos:topConceptOf fdrv:StrategyClassScheme ;
+    skos:prefLabel "Avoidance"@en ;
+    skos:definition "A rule fixed in advance is applied uniformly, without examining the specific conflicting values."@en .
+
+fdrv:Resolution
+    a skos:Concept ;
+    skos:inScheme fdrv:StrategyClassScheme ; 
+    skos:topConceptOf fdrv:StrategyClassScheme ;
+    skos:prefLabel "Resolution"@en ;
+    skos:definition "The conflicting values or their metadata are examined to choose one value or produce a new one."@en .
+
+# -----------------------------------------------------------------------------
+# Context type of a reason
+# -----------------------------------------------------------------------------
+
+fdrv:ContextTypeScheme
+    a skos:ConceptScheme ;
+    skos:prefLabel "Context type"@en ;
+    skos:definition "Kinds of context a stated reason refers to."@en ;
+    skos:hasTopConcept fdrv:DataAttribute , fdrv:SourceContext , fdrv:UseRisk ,
+        fdrv:RegulatoryLegal , fdrv:OrganizationalProject .
+
+fdrv:DataAttribute
+    a skos:Concept ;
+    skos:inScheme fdrv:ContextTypeScheme ; 
+    skos:topConceptOf fdrv:ContextTypeScheme ;
+    skos:prefLabel "Data / attribute"@en ;
+    skos:definition "The nature of the data or of the attribute concerned."@en .
+
+fdrv:SourceContext
+    a skos:Concept ;
+    skos:inScheme fdrv:ContextTypeScheme ; 
+    skos:topConceptOf fdrv:ContextTypeScheme ;
+    skos:prefLabel "Source"@en ;
+    skos:definition "The nature of the sources that give the values."@en .
+
+fdrv:UseRisk
+    a skos:Concept ;
+    skos:inScheme fdrv:ContextTypeScheme ; 
+    skos:topConceptOf fdrv:ContextTypeScheme ;
+    skos:prefLabel "Use / risk"@en ;
+    skos:definition "Intended use of the integrated data and the cost of an error."@en .
+
+fdrv:RegulatoryLegal
+    a skos:Concept ;
+    skos:inScheme fdrv:ContextTypeScheme ; 
+    skos:topConceptOf fdrv:ContextTypeScheme ;
+    skos:prefLabel "Regulatory / legal"@en ;
+    skos:definition "Legal or regulatory obligations that apply to the data."@en .
+
+fdrv:OrganizationalProject
+    a skos:Concept ;
+    skos:inScheme fdrv:ContextTypeScheme ; 
+    skos:topConceptOf fdrv:ContextTypeScheme ;
+    skos:prefLabel "Organizational / project"@en ;
+    skos:definition "Constraints or policies of the project or organization that integrates the data."@en .
+
+# -----------------------------------------------------------------------------
+# Consequence type
+# -----------------------------------------------------------------------------
+
+fdrv:ConsequenceTypeScheme
+    a skos:ConceptScheme ;
+    skos:prefLabel "Consequence type"@en ;
+    skos:definition "Kinds of stated effect of a fusion decision."@en ;
+    skos:hasTopConcept fdrv:Benefit , fdrv:Downside .
+
+fdrv:Benefit
+    a skos:Concept ;
+    skos:inScheme fdrv:ConsequenceTypeScheme ; 
+    skos:topConceptOf fdrv:ConsequenceTypeScheme ;
+    skos:prefLabel "Benefit"@en ;
+    skos:definition "A positive effect of the decision."@en .
+
+fdrv:Downside
+    a skos:Concept ;
+    skos:inScheme fdrv:ConsequenceTypeScheme ; 
+    skos:topConceptOf fdrv:ConsequenceTypeScheme ;
+    skos:prefLabel "Downside"@en ;
+    skos:definition "A negative effect or cost of the decision."@en .
