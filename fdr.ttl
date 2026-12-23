@@ -292,6 +292,6 @@ fdr:excerpt
 fdr:foundAtPlace
     a owl:DatatypeProperty ;
     rdfs:label "found at place"@en ;
-    skos:definition "Where in the document the reason or consequence is written."@en ;
-    rdfs:domain [ owl:unionOf ( fdr:Reason fdr:Consequence ) ] ;
+    skos:definition "Where in the document the decision, rejected alternative, reason or consequence is written."@en ;
+    rdfs:domain [ owl:unionOf ( fdr:FusionDecision fdr:RejectedAlternative fdr:Reason fdr:Consequence ) ] ;
     rdfs:range rdfs:Literal .
