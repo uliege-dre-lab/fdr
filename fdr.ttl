@@ -31,7 +31,7 @@ The Fusion Decision Record (FDR) ontology lets the people who build an integrate
     dc:date "2026-12-15"^^xsd:date ;
     dc:contributor "Eléna Liu" ;
     dc:contributor "Christophe Debruyne" ;
-    owl:versionInfo "0.0.1" ;
+    owl:versionInfo "0.0.2" ;
     rdfs:seeAlso <https://w3id.org/dre/fdr/vocab> ;
     dc:license <http://purl.org/NET/rdflicense/cc-by4.0> ;
     schema:codeRepository "https://github.com/uliege-dre-lab/fdr" .
